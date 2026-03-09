@@ -1,0 +1,189 @@
+<!doctype html>
+<html>
+
+<head>
+	<meta charset="utf-8">
+	<title>Tic Tac Toe</title>
+	<style type="text/css">
+		body {
+			text-align: center
+		}
+
+		#board {
+			width: 336px;
+			margin: 0 auto
+		}
+
+		.square {
+			width: 100px;
+			height: 100px;
+			border: 1px solid #000;
+			margin: 5px;
+			display: inline-block;
+			font-size: 50px;
+			text-align: center;
+			padding-top: 20px;
+			vertical-align: top
+		}
+
+		.square:hover {
+			background-color: #ccc
+		}
+
+		#x {
+			border: 2px solid #000;
+			display: inline-block;
+			padding: 10px;
+			margin: 10px
+		}
+	</style>
+</head>
+
+<body>
+<h1>Tic Tac Toe Game</h1>
+<a href="https://en.wikipedia.org/wiki/Tic-tac-toe" target="_blank">What is Tic Tac Toe?</a>
+<div id="x"></div>
+<div id="board">
+<script>
+// create the 9 squares using a loop
+const NUM_SQUARES = 9;
+for (i = 0; i < NUM_SQUARES; i++) {
+	id = "sq" + i;
+	document.write("<div class='square' id='" + id + "'></div>");
+}
+</script>
+</div>
+<br>
+<button onclick="startGame()">Start Game</button>
+
+<script>
+turn = "";
+gameOver = false;
+
+window.onload = function()
+{
+	// add click event to all the squares
+	squares = document.querySelectorAll(".square");
+	for (i = 0; i < squares.length; i++)
+	{
+		squares[i].onclick = squareClick;
+	}
+
+	// start the game right away
+	startGame();
+}
+
+// start game function - clears the board and picks who goes first
+function startGame()
+{
+	gameOver = false;
+
+	// clear all squares using forEach
+	squares = document.querySelectorAll(".square");
+	squares.forEach(function(sq)
+	{
+		sq.innerHTML = "";
+	});
+
+	// pick random number 0 or 1 to decide who goes first
+	r = Math.round(Math.random());
+	if (r == 0)
+		turn = "X";
+	else
+		turn = "O";
+
+	// show whose turn it is
+	document.getElementById("x").innerHTML = turn + "'s Turn";
+}
+
+function squareClick()
+{
+	// if the game is over dont allow any more moves
+	if (gameOver)
+		return;
+
+	// if the square already has something in it then dont do anything
+	if (this.innerHTML != "")
+		return;
+
+	// put X or O in the square
+	this.innerHTML = turn;
+
+	// check for a winner or stalemate
+	checkForWin();
+
+	// if game is still going switch to the other players turn
+	if (!gameOver)
+	{
+		if (turn == "X")
+			turn = "O";
+		else
+			turn = "X";
+
+		// update the turn display
+		document.getElementById("x").innerHTML = turn + "'s Turn";
+	}
+}
+
+function checkForWin()
+{
+	// create an array of square ids to use with map
+	ids = ["sq0", "sq1", "sq2", "sq3", "sq4", "sq5", "sq6", "sq7", "sq8"];
+
+	// use map() to create the moves array
+	// gets the X or O from each square, or "-" if empty
+	moves = ids.map(function(id)
+	{
+		val = document.getElementById(id).innerHTML;
+		if (val == "")
+			return "-";
+		else
+			return val;
+	});
+
+	// build the 8 win condition strings
+	winConditions = [];
+
+	// check 3 rows using a loop
+	for (i = 0; i < 9; i += 3)
+	{
+		winConditions.push(moves[i] + moves[i + 1] + moves[i + 2]);
+	}
+
+	// check 3 columns using a loop
+	for (i = 0; i < 3; i++)
+	{
+		winConditions.push(moves[i] + moves[i + 3] + moves[i + 6]);
+	}
+
+	// check the 2 diagonals
+	winConditions.push(moves[0] + moves[4] + moves[8]);
+	winConditions.push(moves[2] + moves[4] + moves[6]);
+
+	// use indexOf to check if "XXX" or "OOO" exists in the winConditions array
+	if (winConditions.indexOf("XXX") != -1)
+	{
+		document.getElementById("x").innerHTML = "X Wins!";
+		gameOver = true;
+		return;
+	}
+	if (winConditions.indexOf("OOO") != -1)
+	{
+		document.getElementById("x").innerHTML = "O Wins!";
+		gameOver = true;
+		return;
+	}
+
+	// if no winner check for stalemate - look for hyphens in moves array
+	// if indexOf returns -1 that means no hyphens so all squares are full
+	if (moves.indexOf("-") == -1)
+	{
+		document.getElementById("x").innerHTML = "Stalemate!";
+		gameOver = true;
+		return;
+	}
+}
+</script>
+</body>
+
+</html>
